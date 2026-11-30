@@ -1,0 +1,29 @@
+RESUME PACK: lane api-release | journal ~/.cache/lanepost/journal/api-release.jsonl | 4 events | epoch 1
+State: RUNNING (no terminal event recorded; verify worker presence); last event step at 2026-11-29T15:48:16Z (8s ago)
+Ran on: node build-node-01
+
+== BRIEF (the original ask) ==
+Verify release build 1.4.2 and capture runtime smoke receipt before tagging.
+
+
+== FINISHED STEPS (2; do not redo) ==
+1. [commit] [2026-11-29T15:48:16Z] Ran unit suite (142 passed, 0 failed) | commit a1b2c3d
+2. [commit] [2026-11-29T15:48:16Z] Built container image linux/amd64 | commit e4f5a6b
+Proof tags: [commit in <repo> on <branch>] found by git just now; [commit, NOT FOUND ...] look in other worktrees or nodes; [commit] recorded, not looked up; [file exists] checked on this machine just now; [reported] only the lane's word.
+
+== BRIEF ITEMS COVERED ==
+Not recorded: no step names the brief item it finishes. Map the steps to the brief's deliverables yourself before choosing what to do (a deliverable with no step and no commit is not done).
+
+== IN FLIGHT (uncertain: check whether it took effect; never redo blindly) ==
+[2026-11-29T15:48:16Z] Running canary smoke check on staging
+
+== LAST ERROR ==
+(none recorded)
+
+== NEXT ==
+1. Find out whether the in-flight step took effect: "Running canary smoke check on staging". 2. Then continue with the first deliverable in the brief that no finished step covers.
+
+== FIRST CHECKS (before any edit) ==
+- the journal names no working tree: find it from the brief, then check its git status and log
+- take over with: LANEPOST_JOURNAL_DIR=~/.cache/lanepost/journal lanepost journal start api-release --tool <yours> --model <yours>   (records a takeover; then `step` after each finished item, `done --result-file F` at the end)
+- anything this pack does not answer is UNKNOWN: check it, or ask one precise question; do not guess

@@ -1,0 +1,12 @@
+{
+  "project": "example",
+  "base": "main",
+  "guides": {"index": "docs/index.md", "heading": "Operation.*Guides", "dir": "docs"},
+  "operations": {"lane start": ["docs/lanes.md#1"], "commit": ["docs/commits.md"], "review": ["docs/review.md"]},
+  "findings": {"paths": ["docs/reviews"], "max": 12},
+  "trailers": ["Card: <id>"],
+  "commit": {"check": ["bash", "scripts/check_commit_msg.sh", "{msgfile}", "{paths}"], "required_trailers": ["Card"], "default_trailers": []},
+  "node": {"cmd": ["bash", "-c", "uptime; df -h / | tail -1"], "ttl": 120, "max_lines": 12},
+  "journal": {"dir": "~/.cache/lanepost/journal"},
+  "console": {"stale_min": 20, "owner_words": ["owner", "approval"]}
+}

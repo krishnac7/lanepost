@@ -1,0 +1,21 @@
+name: Feature request
+description: Something the CLI, journal, console, or importer should support.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The handoff, caching, or multi-agent workflow problem you hit.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed CLI or format
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This can be done using the Python standard library only at runtime (no third-party runtime dependencies).

@@ -1,0 +1,76 @@
+# Lanepost: Full Reference
+
+> Resume coding-agent work across Claude Code, Codex, Cursor, and IDEs without paying the handoff tax of pasting multi-megabyte transcripts or rebuilding session context by hand. Python 3.9+ CLI (standard library only at runtime) for append-only step journals, compact resume packs, lane consoles, blocking waits, and deterministic command fact caching.
+
+- Repository: https://github.com/krishnac7/lanepost
+- Documentation & Live Console Sample: https://lanepost.krishnac7.com/
+- Demo Console: https://lanepost.krishnac7.com/demo/
+- Release: v0.1.0 (`python3 -m pip install "git+https://github.com/krishnac7/lanepost.git@v0.1.0"`)
+- License: Apache-2.0
+
+## 1. Core Concept
+
+When you hit a usage limit halfway through a real task, or an agent crashes or stops mid-run, switching models or IDEs usually means paying the handoff tax: feeding multi-megabyte transcripts into the next model or rebuilding the session context by hand.
+
+`lanepost` keeps a small file-locked append-only JSONL journal outside your repository (`~/.cache/lanepost/journal` or `$LANEPOST_JOURNAL_DIR`). `lanepost journal resume-pack <lane>` compiles a compact handoff separating:
+- **BRIEF:** the original ask
+- **FINISHED STEPS:** durable checkpoints with commit SHAs and proof tags
+- **IN FLIGHT:** the single uncertain step to verify before retrying
+- **NEXT:** the smallest next verification and continuation step
+
+Transient worker heartbeats (`journal heartbeat` / `journal peer-check`) are stored separately from durable checkpoints so a quiet heartbeat never overwrites or fakes completed work.
+
+## 2. CLI Commands (`lanepost <command>`)
+
+- `lanepost journal start|step|wait|note|done|fail|heartbeat|peer-check|resume-pack|import|list`
+  - Append-only file-locked lane journals (`fcntl` on POSIX; `msvcrt` fallback on Windows).
+  - `journal list --json` and `journal resume-pack <lane> --json` emit machine-readable JSON; `resume-pack` also supports `--md`, `--out PATH`, artifact SHA-256 checks (`OK`/`EXISTS`/`CHANGED`/`MISSING`), `Transcript: ... -> Resume pack: ...` compression stats, `--brief-file -` / `--result-file -` stdin support, and `journal fail --error|--why`.
+  - `journal import <session> [--format auto|claude-code|codex|gemini] --lane <name>` reconstructs a journal and redacts secret patterns across Claude Code, Codex CLI, and Gemini CLI transcripts.
+- `lanepost console [--html FILE | --json]`
+  - Aggregates all lanes ordered by priority: waiting on you, failed, stalled, waiting on a gate, running, done.
+  - `--html` writes a self-contained dark/light-aware static HTML dashboard with no external assets.
+- `lanepost wait --file F --pattern P [--timeout 270]`
+  - Single blocking wait call replacing noisy polling loops.
+  - Exit codes: `0` matched/completed, `1` failed, `75` timed out.
+- `lanepost ctx --op "<operation>"`
+  - Builds a repository-state-cached context pack: branch, base/merge-base, files in scope, configured guide line ranges, open findings, and required commit trailers.
+- `lanepost fact get|put|run|explain|stats|prune`
+  - Local content-addressed action cache keyed by command, argument vector, working directory, namespace, fact name, and declared `--input` dependencies.
+  - Refuses secret-like values (exit `3`); aborts caching if declared inputs change mid-command.
+- `lanepost commit -m ... --paths ... [--apply]`
+  - Commits only named repository paths after running the repository's own message checker or `commit-msg` hook. Dry-run by default; never amends, stashes, pushes, or accepts `.`.
+- `lanepost review-pack --unit ...`
+  - Outputs only the diff range since the last reviewed commit and open findings.
+- `lanepost setup --ide <claude-code|codex|cursor|windsurf|antigravity|copilot|all>`
+  - Prints copy-paste IDE handoff snippets.
+- `lanepost where` / `lanepost init` / `lanepost --version`
+  - Shows resolved tool paths, config, and cache directories, writes a starter `.lanepost.json`, or prints version.
+
+## 3. Configuration (`.lanepost.json`)
+
+Every key is optional and every command runs without a config file:
+
+```json
+{
+  "project": "example",
+  "base": "main",
+  "guides": {"index": "docs/index.md", "heading": "Operation.*Guides", "dir": "docs"},
+  "operations": {"lane start": ["docs/lanes.md#1"], "commit": ["docs/commits.md"], "review": ["docs/review.md"]},
+  "findings": {"paths": ["docs/reviews"], "max": 12},
+  "trailers": ["Card: <id>"],
+  "commit": {"check": ["bash", "scripts/check_commit_msg.sh", "{msgfile}", "{paths}"], "required_trailers": ["Card"], "default_trailers": []},
+  "node": {"cmd": ["bash", "-c", "uptime; df -h / | tail -1"], "ttl": 120, "max_lines": 12},
+  "journal": {"dir": "~/.cache/lanepost/journal"},
+  "console": {"stale_min": 20, "owner_words": ["owner", "approval"]}
+}
+```
+
+## 4. Security & Honest Limits
+
+- **Runtime dependencies:** Python 3.9+ standard library only at runtime (`dependencies = []`; `setuptools` is used at build time only).
+- **Historical measurements (2026-11-29, one private repo, not revalidated):** Three real interrupted sessions compiled to 7–20 KB resume packs (largest raw transcript: 2.8 MB). In a separate controlled release-handoff trial, a 1,828-byte resume pack answered all 6 concrete handoff questions in ~12 seconds (vs. 0 of 6 with only "the build started"). These figures do not establish provider-token or billing savings.
+- **Install (`v0.1.0`):** `python3 -m pip install "git+https://github.com/krishnac7/lanepost.git@v0.1.0"` or download `lanepost-0.1.0-py3-none-any.whl` from the GitHub release.
+- **Platform:** macOS, Linux, and Windows (`fcntl` on POSIX; `msvcrt` fallback on Windows).
+- **Importers:** `journal import --format auto|claude-code|codex|gemini`; no Cursor DB importer yet. Nothing in `lanepost` launches or orchestrates agents directly.
+- **Fact cache vs prompt caching:** `fact run` is a local command stdout cache, not provider prompt caching; a local cache hit is not evidence of model-token savings.
+- **Secrets:** Heuristic secret refusal/redaction guards common key shapes, but journals and packs quote briefs and paths; keep `~/.cache/lanepost` private.

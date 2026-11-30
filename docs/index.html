@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="LtGzg3Ria7KjgJbszmcUAc8snwNhlap0a3rkDd97QNc" />
+  <title>Lanepost: Step Journal, Resume Packs &amp; Fact Cache for Coding Agents</title>
+  <meta name="description" content="Cut the handoff tax when Claude Code, Codex, or Cursor hits a usage limit or stops mid-task. Lanepost compiles compact resume packs from a step journal outside git. Python standard library only at runtime.">
+  <link rel="canonical" href="https://lanepost.krishnac7.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lanepost.krishnac7.com/">
+  <meta property="og:title" content="Lanepost: Resume Coding-Agent Work Across IDEs Without Rehashing">
+  <meta property="og:description" content="When a coding agent hits a usage limit or stops mid-task, hand off a compact resume pack instead of a multi-megabyte transcript or manual rewrite. Python standard library only at runtime.">
+  <meta property="og:image" content="https://lanepost.krishnac7.com/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lanepost: Resume Coding-Agent Work Across IDEs Without Rehashing">
+  <meta name="twitter:description" content="Compact resume packs, priority lane console, blocking waits, and fact cache. Python standard library only at runtime.">
+  <meta name="twitter:image" content="https://lanepost.krishnac7.com/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Lanepost",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Linux, Windows",
+    "softwareVersion": "0.1.0",
+    "license": "https://opensource.org/licenses/Apache-2.0",
+    "url": "https://lanepost.krishnac7.com/",
+    "codeRepository": "https://github.com/krishnac7/lanepost",
+    "programmingLanguage": "Python",
+    "description": "Python CLI (standard library only at runtime) for durable coding-agent step journals, compact cross-IDE resume packs, lane status consoles, and deterministic command fact caching.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --ink: #1c1b19;
+      --muted: #5c5952;
+      --border: #e2dfd8;
+      --accent: #1f7a4d;
+      --accent-ink: #ffffff;
+      --code-bg: #efede8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1e1e1c;
+        --ink: #ecebe6;
+        --muted: #9c998f;
+        --border: #32312d;
+        --accent: #6fd3a0;
+        --accent-ink: #11171a;
+        --code-bg: #262522;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 2.25rem; }
+    .brand { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--ink); }
+    nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.95rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); text-decoration: underline; }
+    h1 { font-size: clamp(1.85rem, 4vw, 2.5rem); line-height: 1.18; margin: 0 0 0.75rem; }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 46rem; margin: 0 0 1.5rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 2rem; }
+    .btn {
+      display: inline-block; padding: 0.65rem 1.15rem; border-radius: 8px;
+      font-weight: 600; text-decoration: none; border: 1px solid var(--border);
+      color: var(--ink); background: var(--surface);
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .hero-img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); display: block; margin-bottom: 2.5rem; }
+    h2 { font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.9rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); font-size: 0.94rem; vertical-align: top; }
+    th { background: var(--code-bg); }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: 0.4rem; }
+    footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">Lanepost</a>
+      <nav>
+        <a href="demo/">Interactive Console Demo</a>
+        <a href="demo/resume-pack.txt">Sample Resume Pack</a>
+        <a href="https://github.com/krishnac7/lanepost">GitHub</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="llms-full.txt">llms-full.txt</a>
+        <a href="https://github.com/krishnac7/lanepost/blob/main/skills/lanepost/SKILL.md">Agent Skill</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Resume Interrupted Coding-Agent Work Across IDEs</h1>
+      <p class="lead">
+        You hit a usage limit or a crash halfway through a real task. Skip the handoff tax of feeding multi-megabyte transcripts into the next model or rebuilding your session context by hand in another IDE. Lanepost keeps a small step journal outside git and compiles a compact resume pack. Python 3.9+ standard library only at runtime.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn primary" href="demo/">Interactive Console Demo</a>
+        <a class="btn" href="demo/resume-pack.txt">Inspect Sample Resume Pack</a>
+        <a class="btn" href="https://github.com/krishnac7/lanepost">View on GitHub</a>
+      </div>
+
+      <img class="hero-img" src="og-card.png" width="1280" height="640" alt="Lanepost resume pack and peer-check overview for multi-IDE handoffs">
+
+      <h2>Feature Showcase</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));">
+        <div class="card">
+          <h3>Priority-Sorted Static Lane Console</h3>
+          <img class="hero-img" style="margin:0.65rem 0 0.5rem;" src="assets/showcase/01-lane-console.png" width="1270" height="760" alt="Lanepost static HTML console showing waiting-on-you, gates, running, and done lanes">
+          <p>See every coding-agent lane in one self-contained static HTML dashboard with no external assets.</p>
+        </div>
+        <div class="card">
+          <h3>Compact Resume Packs Over Raw Transcripts</h3>
+          <img class="hero-img" style="margin:0.65rem 0 0.5rem;" src="assets/showcase/02-resume-pack-handoff.png" width="1270" height="760" alt="Comparison between a multi-megabyte raw transcript and a compact Lanepost resume pack">
+          <p>Hand off interrupted work cleanly across Claude Code, Codex, Cursor, and IDEs without pasting huge logs.</p>
+        </div>
+        <div class="card">
+          <h3>Verify Running Builds Before Retrying</h3>
+          <img class="hero-img" style="margin:0.65rem 0 0.5rem;" src="assets/showcase/03-running-job-peer-check.png" width="1270" height="760" alt="Lanepost peer-check JSON and blocking wait command">
+          <p>Separate worker heartbeats from checkpoints and block cleanly with <code>lanepost wait</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Stdlib-Only Journal &amp; Fact Cache</h3>
+          <img class="hero-img" style="margin:0.65rem 0 0.5rem;" src="assets/showcase/04-zero-dep-cli-flow.png" width="1270" height="760" alt="Lanepost journal workflow, fact run cache, and safe commit helper">
+          <p>File-locked outside git with heuristic secret refusal and Python 3.9+ standard library only at runtime.</p>
+        </div>
+      </div>
+
+      <h2>Cutting the Handoff Tax</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Before: Raw Transcripts or Manual Rewrites</h3>
+          <p>When an agent hits a usage limit or crashes mid-task, you are stuck pasting huge session logs (up to 2.8 MB in our real interrupted sessions) or re-explaining the whole task from scratch in another IDE.</p>
+        </div>
+        <div class="card">
+          <h3>After: Compact Resume Packs</h3>
+          <p><code>lanepost journal resume-pack</code> separates finished steps (with commit SHAs) from the single uncertain in-flight step. Three real interrupted sessions compiled to 7–20 KB packs; in a separate controlled release-handoff trial, a 1,828-byte pack answered all 6 concrete handoff questions in ~12 seconds (vs. 0 of 6 with only "the build started").</p>
+        </div>
+      </div>
+
+      <h2>Quickstart</h2>
+      <pre><code># Install v0.1.0 directly from GitHub:
+python3 -m pip install "git+https://github.com/krishnac7/lanepost.git@v0.1.0"
+
+demo=$(mktemp -d)
+export LANEPOST_JOURNAL_DIR="$demo/journal"
+printf '%s\n' 'Check the existing build before starting another.' &gt; "$demo/brief.md"
+lanepost journal start demo-build --brief-file "$demo/brief.md"
+lanepost journal step demo-build 'Started the full test suite' --begin
+lanepost journal resume-pack demo-build</code></pre>
+
+      <h2>Core Commands</h2>
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>lanepost journal</code></td><td>File-locked step journal (<code>start</code>, <code>step</code>, <code>wait</code>, <code>note</code>, <code>done</code>, <code>fail</code>, <code>heartbeat</code>, <code>peer-check</code>, <code>resume-pack</code>, <code>import --format auto|claude-code|codex|gemini</code>, <code>list</code>)</td></tr>
+          <tr><td><code>lanepost console</code></td><td>Every lane sorted by priority (waiting on you first): text, static <code>--html</code>, or <code>--json</code></td></tr>
+          <tr><td><code>lanepost wait</code></td><td>One blocking call (270s default) replacing polling loops; exits 0 matched, 1 failed, 75 timed out</td></tr>
+          <tr><td><code>lanepost ctx</code> &amp; <code>fact</code></td><td>Repository-state context packs and content-addressed stdout cache keyed by declared <code>--input</code> paths</td></tr>
+          <tr><td><code>lanepost commit</code></td><td>Dry-run by default; commits only named paths after running the repo's own commit message check</td></tr>
+          <tr><td><code>lanepost setup</code></td><td>Prints copy-paste IDE handoff snippets (<code>--ide claude-code|codex|cursor|windsurf|antigravity|copilot|all</code>)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Use with AI Coding Agents</h2>
+      <pre><code>npx skills add krishnac7/lanepost
+lanepost setup --ide all
+lanepost journal import &lt;session&gt; --format auto --lane &lt;lane&gt;</code></pre>
+      <p>
+        Drop-in agent instructions live in <a href="https://github.com/krishnac7/lanepost/blob/main/skills/lanepost/AGENTS_SNIPPET.md"><code>AGENTS_SNIPPET.md</code></a>,
+        and machine-readable docs are served at <a href="llms.txt"><code>llms.txt</code></a> and <a href="llms-full.txt"><code>llms-full.txt</code></a>.
+      </p>
+
+      <h2>Honest Limits</h2>
+      <ul>
+        <li><code>journal import</code> supports Claude Code, Codex CLI, and Gemini CLI transcripts (<code>--format auto|claude-code|codex|gemini</code>); no Cursor DB importer yet.</li>
+        <li>Nothing in <code>lanepost</code> launches or orchestrates agents directly.</li>
+        <li>Cross-platform Python 3.9+ stdlib (<code>fcntl</code> on macOS/Linux; <code>msvcrt</code> fallback on Windows) on local filesystems.</li>
+        <li><code>fact run</code> is a local command stdout cache, not provider prompt caching; keep <code>~/.cache/lanepost</code> private.</li>
+      </ul>
+    </main>
+
+    <footer>
+      <span>Apache-2.0 License · Python 3.9+ standard library only at runtime</span>
+      <span><a href="https://github.com/krishnac7/lanepost/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/krishnac7/lanepost/blob/main/CONTRIBUTING.md">Contributing</a></span>
+    </footer>
+  </div>
+</body>
+</html>

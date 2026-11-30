@@ -1,0 +1,24 @@
+name: Bug report
+description: A command failed, produced a wrong resume pack, or behaved unexpectedly.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Command you ran, expected output or exit code, and actual result. Remove any tokens, keys, or private repo paths before posting.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Output of `python3 --version`, OS (macOS / Linux / WSL), and `lanepost` version or commit.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Sanitized commands or temporary `LANEPOST_JOURNAL_DIR` snippet.
+      render: sh

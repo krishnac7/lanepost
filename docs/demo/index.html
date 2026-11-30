@@ -1,0 +1,2639 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f7a4d'/%3E%3Ccircle cx='11' cy='16' r='3.5' fill='%23fff'/%3E%3Ccircle cx='21' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lanepost-demo-color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Lanepost Interactive Console &amp; Handoff Sandbox</title>
+  <meta name="description" content="Interactive browser sandbox mirroring the Lanepost step journal, compact resume packs, peer heartbeat checks, and priority-sorted lane console. Zero backend, no install required.">
+  <link rel="canonical" href="https://lanepost.krishnac7.com/demo/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lanepost.krishnac7.com/demo/">
+  <meta property="og:title" content="Lanepost Interactive Console &amp; Handoff Sandbox">
+  <meta property="og:description" content="Try handing off an interrupted coding-agent lane across Claude Code, Codex, Cursor, and Gemini right in your browser.">
+  <meta property="og:image" content="https://lanepost.krishnac7.com/og-card.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Light palette */
+      --bg-light: #f6f5f2;
+      --surface-light: #ffffff;
+      --surface-subtle-light: #f0eee9;
+      --code-bg-light: #eceae4;
+      --ink-light: #1c1b19;
+      --muted-light: #5c5952;
+      --border-light: #dfdcd4;
+      --border-strong-light: #c8c4b9;
+
+      --accent-light: #1f7a4d;
+      --accent-hover-light: #18623d;
+      --accent-ink-light: #ffffff;
+
+      --amber-light: #b45309;
+      --amber-bg-light: #fef3c7;
+      --amber-border-light: #f59e0b;
+
+      --blue-light: #2563eb;
+      --blue-bg-light: #dbeafe;
+      --blue-border-light: #60a5fa;
+
+      --emerald-light: #15803d;
+      --emerald-bg-light: #dcfce7;
+      --emerald-border-light: #4ade80;
+
+      --slate-light: #64748b;
+      --slate-bg-light: #f1f5f9;
+      --slate-border-light: #cbd5e1;
+
+      --danger-light: #b91c1c;
+      --danger-bg-light: #fee2e2;
+
+      /* Dark palette */
+      --bg-dark: #121211;
+      --surface-dark: #1c1c1a;
+      --surface-subtle-dark: #252522;
+      --code-bg-dark: #161614;
+      --ink-dark: #eeede8;
+      --muted-dark: #a09d93;
+      --border-dark: #2f2e2a;
+      --border-strong-dark: #45443e;
+
+      --accent-dark: #58c991;
+      --accent-hover-dark: #74d9a6;
+      --accent-ink-dark: #0e1913;
+
+      --amber-dark: #fbbf24;
+      --amber-bg-dark: rgba(245, 158, 11, 0.14);
+      --amber-border-dark: rgba(245, 158, 11, 0.45);
+
+      --blue-dark: #60a5fa;
+      --blue-bg-dark: rgba(59, 130, 246, 0.15);
+      --blue-border-dark: rgba(96, 165, 250, 0.45);
+
+      --emerald-dark: #4ade80;
+      --emerald-bg-dark: rgba(34, 197, 94, 0.14);
+      --emerald-border-dark: rgba(74, 222, 128, 0.42);
+
+      --slate-dark: #94a3b8;
+      --slate-bg-dark: rgba(148, 163, 184, 0.13);
+      --slate-border-dark: rgba(148, 163, 184, 0.35);
+
+      --danger-dark: #f87171;
+      --danger-bg-dark: rgba(239, 68, 68, 0.15);
+
+      /* Default resolved tokens (light) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --code-bg: var(--code-bg-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-ink: var(--accent-ink-light);
+      --amber: var(--amber-light);
+      --amber-bg: var(--amber-bg-light);
+      --amber-border: var(--amber-border-light);
+      --blue: var(--blue-light);
+      --blue-bg: var(--blue-bg-light);
+      --blue-border: var(--blue-border-light);
+      --emerald: var(--emerald-light);
+      --emerald-bg: var(--emerald-bg-light);
+      --emerald-border: var(--emerald-border-light);
+      --slate: var(--slate-light);
+      --slate-bg: var(--slate-bg-light);
+      --slate-border: var(--slate-border-light);
+      --danger: var(--danger-light);
+      --danger-bg: var(--danger-bg-light);
+
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --code-bg: var(--code-bg-dark);
+        --ink: var(--ink-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --accent: var(--accent-dark);
+        --accent-hover: var(--accent-hover-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --amber: var(--amber-dark);
+        --amber-bg: var(--amber-bg-dark);
+        --amber-border: var(--amber-border-dark);
+        --blue: var(--blue-dark);
+        --blue-bg: var(--blue-bg-dark);
+        --blue-border: var(--blue-border-dark);
+        --emerald: var(--emerald-dark);
+        --emerald-bg: var(--emerald-bg-dark);
+        --emerald-border: var(--emerald-border-dark);
+        --slate: var(--slate-dark);
+        --slate-bg: var(--slate-bg-dark);
+        --slate-border: var(--slate-border-dark);
+        --danger: var(--danger-dark);
+        --danger-bg: var(--danger-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --amber: light-dark(var(--amber-light), var(--amber-dark));
+        --amber-bg: light-dark(var(--amber-bg-light), var(--amber-bg-dark));
+        --amber-border: light-dark(var(--amber-border-light), var(--amber-border-dark));
+        --blue: light-dark(var(--blue-light), var(--blue-dark));
+        --blue-bg: light-dark(var(--blue-bg-light), var(--blue-bg-dark));
+        --blue-border: light-dark(var(--blue-border-light), var(--blue-border-dark));
+        --emerald: light-dark(var(--emerald-light), var(--emerald-dark));
+        --emerald-bg: light-dark(var(--emerald-bg-light), var(--emerald-bg-dark));
+        --emerald-border: light-dark(var(--emerald-border-light), var(--emerald-border-dark));
+        --slate: light-dark(var(--slate-light), var(--slate-dark));
+        --slate-bg: light-dark(var(--slate-bg-light), var(--slate-bg-dark));
+        --slate-border: light-dark(var(--slate-border-light), var(--slate-border-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-subtle: var(--surface-subtle-dark);
+      --code-bg: var(--code-bg-dark);
+      --ink: var(--ink-dark);
+      --muted: var(--muted-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --accent: var(--accent-dark);
+      --accent-hover: var(--accent-hover-dark);
+      --accent-ink: var(--accent-ink-dark);
+      --amber: var(--amber-dark);
+      --amber-bg: var(--amber-bg-dark);
+      --amber-border: var(--amber-border-dark);
+      --blue: var(--blue-dark);
+      --blue-bg: var(--blue-bg-dark);
+      --blue-border: var(--blue-border-dark);
+      --emerald: var(--emerald-dark);
+      --emerald-bg: var(--emerald-bg-dark);
+      --emerald-border: var(--emerald-border-dark);
+      --slate: var(--slate-dark);
+      --slate-bg: var(--slate-bg-dark);
+      --slate-border: var(--slate-border-dark);
+      --danger: var(--danger-dark);
+      --danger-bg: var(--danger-bg-dark);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --code-bg: var(--code-bg-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-ink: var(--accent-ink-light);
+      --amber: var(--amber-light);
+      --amber-bg: var(--amber-bg-light);
+      --amber-border: var(--amber-border-light);
+      --blue: var(--blue-light);
+      --blue-bg: var(--blue-bg-light);
+      --blue-border: var(--blue-border-light);
+      --emerald: var(--emerald-light);
+      --emerald-bg: var(--emerald-bg-light);
+      --emerald-border: var(--emerald-border-light);
+      --slate: var(--slate-light);
+      --slate-bg: var(--slate-bg-light);
+      --slate-border: var(--slate-border-light);
+      --danger: var(--danger-light);
+      --danger-bg: var(--danger-bg-light);
+    }
+
+    * { box-sizing: border-box; }
+    html { accent-color: var(--accent); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; color: var(--accent); }
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .demo-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--muted);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn.amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+    .btn.amber:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+    .btn.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+    .btn.subtle {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .btn.subtle:hover:not(:disabled) {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .btn.sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    /* Theme toggle icons controlled via CSS scheme */
+    .theme-toggle .icon-light,
+    .theme-toggle .icon-dark {
+      display: inline;
+    }
+    .theme-toggle .icon-light { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .theme-toggle .icon-light { display: inline; }
+      .theme-toggle .icon-dark { display: none; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-light { display: inline; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-light { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-dark { display: inline; }
+
+    /* Summary strip */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 0 16px;
+    }
+    .summary-left h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .summary-headline {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .stat-pill.you { border-color: var(--amber-border); background: var(--amber-bg); color: var(--amber); }
+    .stat-pill.you .dot { background: var(--amber); }
+    .stat-pill.gate { color: var(--blue); border-color: var(--blue-border); background: var(--blue-bg); }
+    .stat-pill.gate .dot { background: var(--blue); }
+    .stat-pill.run { color: var(--emerald); border-color: var(--emerald-border); background: var(--emerald-bg); }
+    .stat-pill.run .dot { background: var(--emerald); }
+    .stat-pill.done { color: var(--slate); border-color: var(--slate-border); background: var(--slate-bg); }
+    .stat-pill.done .dot { background: var(--slate); }
+
+    /* Activity toast banner */
+    .toast-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .toast-bar.visible { display: flex; }
+    .toast-bar.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+    .toast-cmd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main 2-column workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, 415px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Left board */
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .group-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .group-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .group-dot.you { background: var(--amber); }
+    .group-dot.gate { background: var(--blue); }
+    .group-dot.run {
+      background: var(--emerald);
+      box-shadow: 0 0 0 0 var(--emerald-border);
+      animation: pulse-dot 2s infinite;
+    }
+    .group-dot.done { background: var(--slate); }
+
+    @keyframes pulse-dot {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .group-dot.run, .hb-dot { animation: none !important; }
+    }
+
+    .group-count {
+      font-variant-numeric: tabular-nums;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .group-empty {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .lane-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lane-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      cursor: pointer;
+    }
+    .lane-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+    .lane-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .lane-card.state-waiting-owner { border-left-color: var(--amber); }
+    .lane-card.state-waiting-gate { border-left-color: var(--blue); }
+    .lane-card.state-running { border-left-color: var(--emerald); }
+    .lane-card.state-done { border-left-color: var(--slate); }
+
+    .lane-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lane-name {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .lane-age {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .lane-last {
+      margin: 5px 0 7px;
+      font-size: 13px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .lane-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 10px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .chip.hb {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+      font-variant-numeric: tabular-nums;
+    }
+    .chip.limit {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Right inspector panel */
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .inspector-head {
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .insp-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .insp-lane-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-size: 1.1rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .state-badge.waiting-owner { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .state-badge.waiting-gate { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+    .state-badge.running { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .state-badge.done { background: var(--slate-bg); color: var(--slate); border: 1px solid var(--slate-border); }
+
+    .insp-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .insp-meta-row code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    /* Live heartbeat & wait banner (for running lanes) */
+    .live-strip {
+      margin: 12px 18px 0;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .hb-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hb-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hb-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: pulse-dot 1.8s infinite;
+      flex-shrink: 0;
+    }
+    .wait-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--emerald-border) 60%, transparent);
+      font-size: 12.5px;
+    }
+    .wait-cmd {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .wait-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .wait-timer {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Handoff comparison banner (for waiting-owner / usage-limit stop) */
+    .handoff-banner {
+      margin: 12px 18px 0;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      font-size: 13px;
+    }
+    .handoff-banner-title {
+      font-weight: 700;
+      color: var(--amber);
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+    .handoff-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .compare-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.2px;
+    }
+    .compare-box strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+    .compare-box.good strong { color: var(--emerald); }
+    .compare-box.cold strong { color: var(--muted); }
+
+    /* Action controls bar */
+    .actions-panel {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .handoff-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .select-input, .text-input {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .step-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .step-form .text-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .preset-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Accessible single-row scrollable tablist */
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 14px;
+      gap: 4px;
+      scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tablist [role="tab"] {
+      position: relative;
+      flex: none;
+      padding: 11px 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tablist [role="tab"]:hover {
+      color: var(--ink);
+    }
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 4px 0;
+      border-block-end: 2.5px solid var(--accent);
+    }
+    .tab-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tab panel wrappers (styles on inner wrapper per hidden best practice) */
+    .panel-inner {
+      padding: 15px 18px 18px;
+    }
+    .panel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cli-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      overflow-wrap: anywhere;
+    }
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .byte-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Structured 3-part Resume Pack preview */
+    .pack-parts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .part-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+    }
+    .part-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .part-body {
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .step-rows {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 5px 8px;
+      font-size: 12.8px;
+    }
+    .sha-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+    .artifact-ok {
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+    }
+    .inflight-box {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+    .inflight-box .part-label { color: var(--amber); }
+
+    /* Code blocks */
+    pre.code-out {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.52;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+    }
+
+    /* JSONL event list */
+    .jsonl-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .jsonl-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 8px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      line-height: 1.48;
+      align-items: start;
+    }
+    .jsonl-row:last-child { border-bottom: none; }
+    .jsonl-row.fresh {
+      background: color-mix(in srgb, var(--emerald-bg) 75%, transparent);
+    }
+    .jsonl-num {
+      color: var(--muted);
+      text-align: right;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .jsonl-line {
+      overflow-wrap: anywhere;
+      color: var(--ink);
+    }
+    .ev-tag {
+      display: inline-block;
+      padding: 0 5px;
+      margin-right: 6px;
+      border-radius: 4px;
+      font-size: 10.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      vertical-align: baseline;
+    }
+    .ev-start, .ev-takeover { background: var(--emerald-bg); color: var(--emerald); }
+    .ev-step { background: var(--blue-bg); color: var(--blue); }
+    .ev-wait, .ev-error { background: var(--amber-bg); color: var(--amber); }
+    .ev-done { background: var(--slate-bg); color: var(--slate); }
+
+    /* Rendered markdown view */
+    .md-rendered {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .md-rendered h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-family: var(--font-mono);
+    }
+    .md-rendered h3 {
+      margin: 14px 0 6px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .md-rendered ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .md-rendered li { margin-bottom: 4px; }
+    .md-rendered code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .seg-toggle button {
+      border: none;
+      background: var(--surface);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-toggle button.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Native modal dialog for + Start new lane */
+    dialog.modal {
+      width: min(460px, calc(100vw - 28px));
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 18px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+    dialog.modal::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+    .field {
+      margin-bottom: 11px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Responsive stacking (< 900px) */
+    @media (max-width: 900px) {
+      .shell { padding: 12px 12px 28px; }
+      .workspace { grid-template-columns: 1fr; }
+      .handoff-compare { grid-template-columns: 1fr; }
+      .inspector-head, .actions-panel, .panel-inner { padding-left: 14px; padding-right: 14px; }
+      .live-strip, .handoff-banner { margin-left: 14px; margin-right: 14px; }
+      .tablist { padding: 0 6px; gap: 0; }
+      .tablist [role="tab"] { padding: 10px 7px; font-size: 11.8px; }
+      .tab-badge { margin-left: 4px; padding: 0 5px; font-size: 10.5px; }
+      .top-actions .btn { padding: 5px 8px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <a class="brand" href="https://lanepost.krishnac7.com/">Lanepost</a>
+        <span class="demo-badge"><span class="dot" aria-hidden="true"></span>Interactive browser demo</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn primary" id="btn-new-lane">+ Start new lane</button>
+        <button type="button" class="btn" id="btn-reset">Reset sandbox</button>
+        <button type="button" class="btn subtle theme-toggle" id="btn-theme" aria-label="Toggle light and dark theme" title="Toggle light and dark theme">
+          <span class="icon-light" aria-hidden="true">Light mode</span>
+          <span class="icon-dark" aria-hidden="true">Dark mode</span>
+        </button>
+        <a class="btn subtle" href="https://github.com/krishnac7/lanepost">GitHub</a>
+      </div>
+    </header>
+
+    <section class="summary-bar" aria-label="Console overview">
+      <div class="summary-left">
+        <h1>Lane Console &amp; Handoff Sandbox</h1>
+        <p class="summary-headline" id="console-headline">4 lanes: 1 waiting on you, 1 waiting on a gate, 1 running, 1 done.</p>
+      </div>
+      <div class="pill-row" id="summary-pills" aria-live="polite"></div>
+    </section>
+
+    <div class="toast-bar" id="toast-bar" role="status" aria-live="polite">
+      <span id="toast-text"></span>
+      <span class="toast-cmd" id="toast-cmd"></span>
+    </div>
+
+    <main class="workspace">
+      <section class="board" id="lane-board" aria-label="Priority-sorted lanes"></section>
+
+      <section class="inspector" aria-label="Lane inspector">
+        <div class="inspector-head" id="inspector-head"></div>
+        <div id="inspector-callout"></div>
+        <div class="actions-panel" id="inspector-actions"></div>
+
+        <div class="tablist" role="tablist" aria-label="Lane inspector views" id="inspector-tabs">
+          <button type="button" role="tab" id="tab-pack" aria-selected="true" tabindex="0">Resume Pack</button>
+          <button type="button" role="tab" id="tab-journal" aria-selected="false" tabindex="-1">Journal (.jsonl)<span class="tab-badge" id="badge-events">0</span></button>
+          <button type="button" role="tab" id="tab-md" aria-selected="false" tabindex="-1">Markdown (--md)</button>
+        </div>
+
+        <div role="tabpanel" id="panel-pack" aria-labelledby="tab-pack" tabindex="0">
+          <div class="panel-inner" id="panel-pack-inner"></div>
+        </div>
+        <div role="tabpanel" id="panel-journal" aria-labelledby="tab-journal" hidden>
+          <div class="panel-inner" id="panel-journal-inner"></div>
+        </div>
+        <div role="tabpanel" id="panel-md" aria-labelledby="tab-md" hidden>
+          <div class="panel-inner" id="panel-md-inner"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Interactive browser sandbox mirroring the real lanepost journal, resume-pack, and static console model. Zero backend, no install required.</span>
+      <div class="footer-links">
+        <a href="https://lanepost.krishnac7.com/">Lanepost Docs</a>
+        <a href="https://github.com/krishnac7/lanepost">GitHub Repository</a>
+        <a href="resume-pack.txt">Static Pack Sample</a>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="modal" id="new-lane-dialog" aria-labelledby="new-lane-title">
+    <h2 id="new-lane-title">Start a new lane</h2>
+    <form id="new-lane-form">
+      <div class="field">
+        <label for="nl-name">Lane name (slug)</label>
+        <input id="nl-name" name="name" type="text" required placeholder="auth-token-refresh" pattern="[A-Za-z0-9._\-]+" maxlength="48">
+      </div>
+      <div class="field">
+        <label for="nl-tool">Starting IDE / tool</label>
+        <select id="nl-tool" name="tool">
+          <option value="Claude Code">Claude Code</option>
+          <option value="Codex">Codex</option>
+          <option value="Cursor">Cursor</option>
+          <option value="Gemini">Gemini</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nl-brief">Brief (the original ask)</label>
+        <textarea id="nl-brief" name="brief" required placeholder="Rotate refresh token signing key, verify OAuth callback tests, and prepare rollout notes."></textarea>
+      </div>
+      <div class="field">
+        <label for="nl-inflight">Optional in-flight action (--begin)</label>
+        <input id="nl-inflight" name="inflight" type="text" placeholder="Running integration auth suite on staging branch">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn subtle" id="nl-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Start lane</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var TOOL_MODELS = {
+        "Codex": "gpt-5.4",
+        "Cursor": "claude-sonnet-4-6",
+        "Gemini": "gemini-2.5-pro",
+        "Claude Code": "claude-sonnet-4-6"
+      };
+
+      var PRIORITY_GROUPS = [
+        { key: "waiting-owner", title: "WAITING ON YOU", dotClass: "you", label: "waiting on you" },
+        { key: "waiting-gate", title: "WAITING ON A GATE", dotClass: "gate", label: "waiting on a gate" },
+        { key: "running", title: "RUNNING", dotClass: "run", label: "running" },
+        { key: "done", title: "DONE", dotClass: "done", label: "done" }
+      ];
+
+      var LANE_PRESETS = {
+        "billing-retry-fix": [
+          "Verified staging migration dry-run (0 table locks)",
+          "Opened PR #184 with idempotency test receipts"
+        ],
+        "docs-refresh": [
+          "Maintainer approved CLI flag docs (PR #42)",
+          "Merged README updates to main"
+        ],
+        "api-release": [
+          "Canary smoke check green (p99 42ms, 0 5xx)",
+          "Tagged release v1.4.2 and saved smoke receipt"
+        ],
+        "cache-fix": [
+          "Added cross-platform path normalization test"
+        ]
+      };
+
+      var state = {
+        lanes: [],
+        selectedId: "billing-retry-fix",
+        activeTab: "pack",
+        mdView: "rendered",
+        freshEventCount: 0,
+        lastMutatedLane: null,
+        waitSim: {
+          "api-release": { active: true, remaining: 266, pattern: "CANARY_OK", file: "/tmp/staging-canary.log" }
+        },
+        toastTimer: null
+      };
+
+      function isoOffset(secondsAgo) {
+        return new Date(Date.now() - secondsAgo * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+      }
+
+      function randomHex(len) {
+        var chars = "0123456789abcdef";
+        var out = "";
+        for (var i = 0; i < len; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function buildInitialLanes() {
+        return [
+          {
+            id: "billing-retry-fix",
+            heartbeatAt: null,
+            events: [
+              {
+                v: 1,
+                ts: isoOffset(1180),
+                ev: "start",
+                lane: "billing-retry-fix",
+                node: "dev-mbp-01",
+                tool: "Claude Code",
+                model: "claude-sonnet-4-6",
+                tree: "~/repos/payments-api",
+                brief: "Fix idempotency key collision on Stripe webhook retries, add duplicate 429 replay regression tests, and verify the staging schema migration dry-run before opening a PR."
+              },
+              {
+                v: 1,
+                ts: isoOffset(740),
+                ev: "step",
+                lane: "billing-retry-fix",
+                what: "Added idempotency-key dedup guard in webhook retry worker",
+                commit: "c84f21a",
+                covers: "idempotency dedup guard",
+                artifacts: ["src/billing/retry_worker.py"],
+                artifact_hashes: { "src/billing/retry_worker.py": "9f3c8e12a7b4d901c3f8a1e240b67d11e2a9c4b0f3187e62a4b90c12d5e8f103" }
+              },
+              {
+                v: 1,
+                ts: isoOffset(310),
+                ev: "step",
+                lane: "billing-retry-fix",
+                what: "Added duplicate 429 webhook replay regression tests (18 passed)",
+                commit: "7d2e90b",
+                covers: "429 replay regression tests",
+                artifacts: ["tests/test_billing_retry.py"],
+                artifact_hashes: { "tests/test_billing_retry.py": "4a1b7c93e5d0f281a9c4e6b210d8f345c7e1a2b9d406f8c3e1a5b7d209c4f618" }
+              },
+              {
+                v: 1,
+                ts: isoOffset(95),
+                ev: "step",
+                lane: "billing-retry-fix",
+                status: "begin",
+                what: "Running alembic migration dry-run against staging replica"
+              },
+              {
+                v: 1,
+                ts: isoOffset(42),
+                ev: "error",
+                lane: "billing-retry-fix",
+                why: "Session hit usage limit (HTTP 429 rate_limit_error) while migration dry-run was in flight."
+              },
+              {
+                v: 1,
+                ts: isoOffset(42),
+                ev: "wait",
+                lane: "billing-retry-fix",
+                kind: "owner",
+                on: "Usage limit hit mid-task; hand off resume pack to another IDE or model and verify staging migration dry-run."
+              }
+            ]
+          },
+          {
+            id: "docs-refresh",
+            heartbeatAt: null,
+            events: [
+              {
+                v: 1,
+                ts: isoOffset(920),
+                ev: "start",
+                lane: "docs-refresh",
+                node: "dev-mbp-01",
+                tool: "Codex",
+                model: "gpt-5.4",
+                tree: "~/repos/lanepost",
+                brief: "Audit CLI flag docs for journal fail --error and setup --ide, update README command table, and hold merge for maintainer review."
+              },
+              {
+                v: 1,
+                ts: isoOffset(410),
+                ev: "step",
+                lane: "docs-refresh",
+                what: "Updated CLI flag documentation and examples in README.md",
+                commit: "3e91c4d",
+                covers: "CLI flag reference",
+                artifacts: ["README.md"],
+                artifact_hashes: { "README.md": "e2c15d80b9a4f3107c6d2e84a1b95f03c4e7a8d1b209f5c6e3a8d4b1f207c9e5" }
+              },
+              {
+                v: 1,
+                ts: isoOffset(185),
+                ev: "wait",
+                lane: "docs-refresh",
+                kind: "gate",
+                on: "Waiting on maintainer review of CLI flags (PR #42)"
+              }
+            ]
+          },
+          {
+            id: "api-release",
+            heartbeatAt: Date.now() - 4000,
+            events: [
+              {
+                v: 1,
+                ts: isoOffset(640),
+                ev: "start",
+                lane: "api-release",
+                node: "build-node-01",
+                tool: "Cursor",
+                model: "claude-sonnet-4-6",
+                tree: "~/repos/release-service",
+                brief: "Verify release build 1.4.2 and capture runtime staging canary smoke receipt before tagging."
+              },
+              {
+                v: 1,
+                ts: isoOffset(380),
+                ev: "step",
+                lane: "api-release",
+                what: "Ran unit suite (142 passed, 0 failed)",
+                commit: "a1b2c3d",
+                covers: "unit suite"
+              },
+              {
+                v: 1,
+                ts: isoOffset(145),
+                ev: "step",
+                lane: "api-release",
+                what: "Built container image linux/amd64",
+                commit: "e4f5a6b",
+                covers: "container build",
+                artifacts: ["dist/release-1.4.2.digest"],
+                artifact_hashes: { "dist/release-1.4.2.digest": "7b84f019c2e3a5d1f609b8c4e2a7d310f5b9c6e1a4d8f203b7c5e9a1d4f6028b" }
+              },
+              {
+                v: 1,
+                ts: isoOffset(24),
+                ev: "step",
+                lane: "api-release",
+                status: "begin",
+                what: "Running canary smoke check on staging"
+              }
+            ]
+          },
+          {
+            id: "cache-fix",
+            heartbeatAt: null,
+            events: [
+              {
+                v: 1,
+                ts: isoOffset(1860),
+                ev: "start",
+                lane: "cache-fix",
+                node: "build-node-01",
+                tool: "Gemini",
+                model: "gemini-2.5-pro",
+                tree: "~/repos/lanepost",
+                brief: "Fix relative-path invalidation edge case in local fact cache and verify the full regression suite."
+              },
+              {
+                v: 1,
+                ts: isoOffset(1420),
+                ev: "step",
+                lane: "cache-fix",
+                what: "Normalized declared input paths before cache key hashing",
+                commit: "5b19d2e",
+                covers: "path normalization",
+                artifacts: ["src/lanepost/fact_cache.py"],
+                artifact_hashes: { "src/lanepost/fact_cache.py": "1c90a4e6f8b2d503a7e1c9b4f206d8e5a3c7b1f9d402e6a8c5b3f1d7e904a2c6" }
+              },
+              {
+                v: 1,
+                ts: isoOffset(960),
+                ev: "step",
+                lane: "cache-fix",
+                what: "Ran full cache and journal regression suite (112/112 passed)",
+                commit: "9a40f8c",
+                covers: "regression suite"
+              },
+              {
+                v: 1,
+                ts: isoOffset(905),
+                ev: "done",
+                lane: "cache-fix",
+                result: "All cache regression tests green (112/112 passed)."
+              }
+            ]
+          }
+        ];
+      }
+
+      /* Fold append-only events into summary matching src/lanepost/journal.py */
+      function summarizeLane(laneObj) {
+        var events = laneObj.events;
+        var s = {
+          lane: laneObj.id,
+          epoch: 0,
+          state: "unknown",
+          steps: [],
+          notes: [],
+          inflight: null,
+          waiting: null,
+          last_error: null,
+          result: null,
+          next: null,
+          eventsCount: events.length,
+          node: "dev-mbp-01",
+          tool: null,
+          model: null,
+          tree: null,
+          brief: "",
+          last_ts: null,
+          last_ev: null,
+          takeover_ts: null
+        };
+        for (var i = 0; i < events.length; i++) {
+          var e = events[i];
+          var ev = e.ev;
+          s.last_ts = e.ts;
+          s.last_ev = ev;
+          if (e.next) s.next = e.next;
+          if (ev === "start" || ev === "takeover") {
+            s.epoch += 1;
+            if (e.brief != null) s.brief = e.brief;
+            if (e.node != null) s.node = e.node;
+            if (e.tool != null) s.tool = e.tool;
+            if (e.model != null) s.model = e.model;
+            if (e.tree != null) s.tree = e.tree;
+            s.state = "running";
+            s.waiting = null;
+            if (ev === "takeover") {
+              s.takeover_ts = e.ts;
+              s.last_error = null;
+            }
+          } else if (ev === "step") {
+            if (e.status === "begin") {
+              s.inflight = e;
+            } else {
+              s.steps.push(e);
+              s.inflight = null;
+            }
+            s.state = "running";
+            s.waiting = null;
+          } else if (ev === "wait") {
+            s.state = e.kind === "owner" ? "waiting-owner" : "waiting-gate";
+            s.waiting = e;
+          } else if (ev === "note") {
+            s.notes.push(e);
+          } else if (ev === "error") {
+            s.last_error = e;
+          } else if (ev === "done") {
+            s.state = "done";
+            s.result = e;
+            s.inflight = null;
+            s.waiting = null;
+          }
+        }
+        return s;
+      }
+
+      function ageSeconds(tsIso) {
+        if (!tsIso) return 0;
+        var diff = Math.floor((Date.now() - Date.parse(tsIso)) / 1000);
+        return diff < 0 ? 0 : diff;
+      }
+
+      function fmtAge(sec) {
+        if (sec < 120) return sec + "s";
+        if (sec < 7200) return Math.floor(sec / 60) + "m";
+        if (sec < 172800) return Math.floor(sec / 3600) + "h";
+        return Math.floor(sec / 86400) + "d";
+      }
+
+      function utf8Bytes(str) {
+        if (typeof TextEncoder !== "undefined") {
+          return new TextEncoder().encode(str).length;
+        }
+        return unescape(encodeURIComponent(str)).length;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function lastLineForBoard(s) {
+        if (s.waiting) return s.waiting.on;
+        if (s.state === "done" && s.result) return s.result.result;
+        if (s.inflight) return "in flight: " + s.inflight.what;
+        if (s.steps.length) return s.steps[s.steps.length - 1].what;
+        return "started";
+      }
+
+      function isLimitError(err) {
+        if (!err) return false;
+        return /limit|quota|429|rate.?limit|overloaded/i.test(String(err.why || err.text || ""));
+      }
+
+      /* Compile verbatim lanepost journal resume-pack output */
+      function compileResumePack(laneObj, s) {
+        var howMap = {
+          "running": "RUNNING (no terminal event recorded; verify worker presence)",
+          "done": "DONE",
+          "waiting-owner": "WAITING ON THE OWNER",
+          "waiting-gate": "WAITING ON A GATE OR JOB"
+        };
+        var lines = [];
+        lines.push("RESUME PACK: lane " + s.lane + " | journal ~/.cache/lanepost/journal/" + s.lane + ".jsonl | " + s.eventsCount + " events | epoch " + s.epoch);
+        lines.push("State: " + (howMap[s.state] || s.state) + "; last event " + s.last_ev + " at " + s.last_ts + " (" + fmtAge(ageSeconds(s.last_ts)) + " ago)");
+        var ranParts = [];
+        if (s.node) ranParts.push("node " + s.node);
+        if (s.tool) ranParts.push("tool " + s.tool);
+        if (s.model) ranParts.push("model " + s.model);
+        if (s.tree) ranParts.push("tree " + s.tree);
+        lines.push("Ran on: " + (ranParts.length ? ranParts.join(", ") : "unknown"));
+
+        lines.push("", "== BRIEF (the original ask) ==");
+        lines.push(s.brief || "(no brief recorded)");
+
+        lines.push("", "== FINISHED STEPS (" + s.steps.length + "; do not redo) ==");
+        if (!s.steps.length) {
+          lines.push("(none recorded)");
+        } else {
+          for (var i = 0; i < s.steps.length; i++) {
+            var st = s.steps[i];
+            var proof = st.commit ? "commit" : (st.artifacts && st.artifacts.length ? "file exists" : "reported");
+            var row = (i + 1) + ". [" + proof + "] [" + st.ts + "] " + st.what;
+            if (st.artifacts && st.artifacts.length) {
+              var artParts = st.artifacts.map(function (a) {
+                var digest = st.artifact_hashes && st.artifact_hashes[a];
+                return digest ? a + " (OK, sha256:" + digest.slice(0, 12) + ")" : a + " (OK)";
+              });
+              row += " | artifacts: " + artParts.join(", ");
+            }
+            if (st.commit) row += " | commit " + st.commit;
+            if (st.covers) row += " | covers: " + st.covers;
+            lines.push(row);
+          }
+          lines.push("Proof tags: [commit] recorded git SHA; [file exists] verified on disk with sha256; [reported] lane self-report.");
+        }
+
+        var covered = [];
+        for (var j = 0; j < s.steps.length; j++) {
+          if (s.steps[j].covers && covered.indexOf(s.steps[j].covers) === -1) {
+            covered.push(s.steps[j].covers);
+          }
+        }
+        lines.push("", "== BRIEF ITEMS COVERED ==");
+        lines.push(covered.length ? covered.join("; ") : "Not recorded: map the finished steps to the brief deliverables before continuing.");
+
+        lines.push("", "== IN FLIGHT (uncertain: check whether it took effect; never redo blindly) ==");
+        lines.push(s.inflight ? "[" + s.inflight.ts + "] " + s.inflight.what : "(nothing was in flight)");
+
+        if (s.waiting) {
+          lines.push("", "== WAITING ==");
+          lines.push("[" + s.waiting.ts + "] on " + (s.waiting.kind === "owner" ? "the owner" : "gate/job") + ": " + s.waiting.on);
+        }
+
+        lines.push("", "== LAST ERROR ==");
+        lines.push(s.last_error ? "[" + s.last_error.ts + "] " + (s.last_error.why || s.last_error.text || "") : "(none recorded)");
+
+        if (s.result) {
+          lines.push("", "== RESULT ==", s.result.result);
+        }
+
+        lines.push("", "== NEXT ==");
+        if (s.state !== "done" && isLimitError(s.last_error)) {
+          lines.push("The stop was a model or plan limit, not a fault in the work. Any model may continue from this pack.");
+        }
+        if (s.state === "done") {
+          lines.push("Nothing: the lane recorded done. Verify the result against the brief only if asked.");
+        } else if (s.inflight) {
+          lines.push('1. Check whether the in-flight step took effect: "' + s.inflight.what + '". 2. Continue with the first brief deliverable not yet covered.');
+        } else {
+          lines.push("Compare the brief deliverables against finished steps and continue with the first uncovered item.");
+        }
+
+        lines.push("", "== FIRST CHECKS (before any edit) ==");
+        if (s.tree) {
+          lines.push("- git -C " + s.tree + " status --short && git -C " + s.tree + " log --oneline -5");
+        }
+        if (s.state === "running" && laneObj.heartbeatAt) {
+          var hbSec = Math.max(0, Math.floor((Date.now() - laneObj.heartbeatAt) / 1000));
+          lines.push("- peer-check: active heartbeat " + fmtAge(hbSec) + " ago (verify worker exited before taking over)");
+        }
+        lines.push("- take over with: lanepost journal start " + s.lane + " --tool <yours> --model <yours>");
+        lines.push("- anything this pack does not answer is UNKNOWN: check it, or ask one precise question; do not guess");
+
+        return lines.join("\n") + "\n";
+      }
+
+      /* Compile resume-pack --md Markdown output (no em-dashes) */
+      function compileMarkdown(s) {
+        var L = [];
+        L.push("# " + s.lane + " checkpoint", "");
+        L.push("- **State:** `" + s.state + "` (epoch " + s.epoch + ")");
+        L.push("- **Last event:** `" + s.last_ev + "` at `" + s.last_ts + "`");
+        var ctx = [];
+        if (s.node) ctx.push("node=" + s.node);
+        if (s.tool) ctx.push("tool=" + s.tool);
+        if (s.model) ctx.push("model=" + s.model);
+        if (s.tree) ctx.push("tree=" + s.tree);
+        if (ctx.length) L.push("- **Context:** " + ctx.join(", "));
+        L.push("- **Journal:** `~/.cache/lanepost/journal/" + s.lane + ".jsonl`");
+
+        L.push("", "## Next action", "");
+        if (s.state !== "done" && isLimitError(s.last_error)) {
+          L.push("Model/plan limit stop; any model can resume from this checkpoint.");
+        }
+        if (s.state === "done") {
+          L.push("Nothing: the lane recorded `done`. Verify the outcome against the brief only if asked.");
+        } else if (s.inflight) {
+          L.push("Verify whether the in-flight step took effect (`" + s.inflight.what + "`), then continue with the next uncovered brief item.");
+        } else {
+          L.push("Compare the brief against the finished steps and continue with the next uncovered deliverable.");
+        }
+
+        L.push("", "## Waiting on", "");
+        if (s.waiting) {
+          var kind = s.waiting.kind === "owner" ? "owner" : "gate/job";
+          L.push("- [" + s.waiting.ts + "] Waiting on **" + kind + "**: " + s.waiting.on);
+        } else {
+          L.push("(none)");
+        }
+
+        L.push("", "## In progress", "");
+        if (s.inflight) {
+          L.push("- [" + s.inflight.ts + "] " + s.inflight.what + " *(uncertain: verify before redoing)*");
+        } else {
+          L.push("(nothing in flight)");
+        }
+
+        L.push("", "## Steps", "");
+        if (!s.steps.length) {
+          L.push("(none recorded)");
+        } else {
+          for (var i = 0; i < s.steps.length; i++) {
+            var st = s.steps[i];
+            var parts = ["- [x] `" + st.ts + "` " + st.what];
+            if (st.commit) parts.push("commit `" + st.commit + "`");
+            if (st.artifacts && st.artifacts.length) {
+              var artTxt = st.artifacts.map(function (a) {
+                var h = st.artifact_hashes && st.artifact_hashes[a];
+                return "`" + a + "` (OK" + (h ? ", sha256:" + h.slice(0, 8) : "") + ")";
+              }).join(", ");
+              parts.push("artifacts: " + artTxt);
+            }
+            L.push(parts.join(" | "));
+          }
+        }
+
+        L.push("", "## Last error", "");
+        if (s.last_error) {
+          L.push("- [" + s.last_error.ts + "] " + (s.last_error.why || s.last_error.text || ""));
+        } else {
+          L.push("(none recorded)");
+        }
+
+        L.push("", "## Outcome", "");
+        if (s.result && s.result.result) {
+          L.push(s.result.result);
+        } else {
+          L.push("State is `" + s.state + "` (no final outcome recorded).");
+        }
+
+        return L.join("\n") + "\n";
+      }
+
+      function renderMarkdownHtml(s) {
+        var html = [];
+        html.push("<h2>" + escapeHtml(s.lane) + " checkpoint</h2>");
+        html.push("<ul>");
+        html.push("<li><strong>State:</strong> <code>" + escapeHtml(s.state) + "</code> (epoch " + s.epoch + ")</li>");
+        html.push("<li><strong>Last event:</strong> <code>" + escapeHtml(s.last_ev) + "</code> at <code>" + escapeHtml(s.last_ts) + "</code></li>");
+        html.push("<li><strong>Context:</strong> " + escapeHtml([s.node, s.tool, s.model, s.tree].filter(Boolean).join(" | ")) + "</li>");
+        html.push("<li><strong>Journal:</strong> <code>~/.cache/lanepost/journal/" + escapeHtml(s.lane) + ".jsonl</code></li>");
+        html.push("</ul>");
+
+        html.push("<h3>Next action</h3>");
+        if (s.state === "done") {
+          html.push("<p>Nothing: the lane recorded <code>done</code>. Verify the outcome against the brief only if asked.</p>");
+        } else if (s.inflight) {
+          html.push("<p>" + (isLimitError(s.last_error) ? "Model/plan limit stop; any model can resume from this checkpoint. " : "") + "Verify whether the in-flight step took effect (<code>" + escapeHtml(s.inflight.what) + "</code>), then continue with the next uncovered brief item.</p>");
+        } else {
+          html.push("<p>Compare the brief against the finished steps and continue with the next uncovered deliverable.</p>");
+        }
+
+        html.push("<h3>Waiting on</h3>");
+        if (s.waiting) {
+          html.push("<p>Waiting on <strong>" + (s.waiting.kind === "owner" ? "owner" : "gate/job") + "</strong>: " + escapeHtml(s.waiting.on) + "</p>");
+        } else {
+          html.push("<p>(none)</p>");
+        }
+
+        html.push("<h3>In progress</h3>");
+        if (s.inflight) {
+          html.push("<p><code>" + escapeHtml(s.inflight.ts) + "</code> " + escapeHtml(s.inflight.what) + " <em>(uncertain: verify before redoing)</em></p>");
+        } else {
+          html.push("<p>(nothing in flight)</p>");
+        }
+
+        html.push("<h3>Steps</h3>");
+        if (!s.steps.length) {
+          html.push("<p>(none recorded)</p>");
+        } else {
+          html.push("<ul>");
+          for (var i = 0; i < s.steps.length; i++) {
+            var st = s.steps[i];
+            var artHtml = "";
+            if (st.artifacts && st.artifacts.length) {
+              artHtml = " | artifacts: " + st.artifacts.map(function (a) {
+                var h = st.artifact_hashes && st.artifact_hashes[a];
+                return "<code>" + escapeHtml(a) + "</code> (OK" + (h ? ", sha256:" + escapeHtml(h.slice(0, 8)) : "") + ")";
+              }).join(", ");
+            }
+            html.push("<li><code>" + escapeHtml(st.ts) + "</code> " + escapeHtml(st.what) + (st.commit ? " | commit <code>" + escapeHtml(st.commit) + "</code>" : "") + artHtml + "</li>");
+          }
+          html.push("</ul>");
+        }
+
+        html.push("<h3>Outcome</h3>");
+        html.push("<p>" + (s.result ? escapeHtml(s.result.result) : "State is <code>" + escapeHtml(s.state) + "</code> (no final outcome recorded).") + "</p>");
+        return html.join("");
+      }
+
+      function getSelectedLane() {
+        for (var i = 0; i < state.lanes.length; i++) {
+          if (state.lanes[i].id === state.selectedId) return state.lanes[i];
+        }
+        if (state.lanes.length) {
+          state.selectedId = state.lanes[0].id;
+          return state.lanes[0];
+        }
+        return null;
+      }
+
+      function showToast(msg, cmd, isAmber) {
+        var bar = document.getElementById("toast-bar");
+        document.getElementById("toast-text").textContent = msg;
+        document.getElementById("toast-cmd").textContent = cmd || "";
+        bar.classList.toggle("amber", Boolean(isAmber));
+        bar.classList.add("visible");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          bar.classList.remove("visible");
+        }, 6500);
+      }
+
+      function copyText(text, btnEl) {
+        function markDone() {
+          if (!btnEl) return;
+          var orig = btnEl.dataset.origLabel || btnEl.textContent;
+          btnEl.dataset.origLabel = orig;
+          btnEl.textContent = "Copied!";
+          setTimeout(function () { btnEl.textContent = orig; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markDone).catch(function () {
+            fallbackCopy(text);
+            markDone();
+          });
+        } else {
+          fallbackCopy(text);
+          markDone();
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      /* Actions */
+      function handoffLane(laneObj, targetTool) {
+        var model = TOOL_MODELS[targetTool] || "gpt-5.4";
+        var s = summarizeLane(laneObj);
+        laneObj.events.push({
+          v: 1,
+          ts: isoOffset(0),
+          ev: "takeover",
+          lane: laneObj.id,
+          node: s.node || "dev-mbp-01",
+          tool: targetTool,
+          model: model,
+          tree: s.tree || "~/repos/app"
+        });
+        laneObj.heartbeatAt = Date.now();
+        state.freshEventCount = 1;
+        state.lastMutatedLane = laneObj.id;
+        renderAll();
+        showToast(
+          "Handed off " + laneObj.id + " to " + targetTool + " (" + model + ", epoch " + (s.epoch + 1) + ") and moved to RUNNING.",
+          "lanepost journal start " + laneObj.id + ' --tool "' + targetTool + '" --model ' + model,
+          false
+        );
+      }
+
+      function simulateLimitStop(laneObj) {
+        var s = summarizeLane(laneObj);
+        var ts = isoOffset(0);
+        var inflightNote = s.inflight
+          ? 'in-flight check "' + s.inflight.what + '" needs verification.'
+          : "verify latest commit before continuing.";
+        laneObj.events.push({
+          v: 1,
+          ts: ts,
+          ev: "error",
+          lane: laneObj.id,
+          why: (s.tool || "Agent") + " hit usage limit (HTTP 429 rate_limit_error) mid-task."
+        });
+        laneObj.events.push({
+          v: 1,
+          ts: ts,
+          ev: "wait",
+          lane: laneObj.id,
+          kind: "owner",
+          on: "Usage limit stop: resume pack compiled; " + inflightNote
+        });
+        laneObj.heartbeatAt = null;
+        if (state.waitSim[laneObj.id]) state.waitSim[laneObj.id].active = false;
+        state.freshEventCount = 2;
+        state.lastMutatedLane = laneObj.id;
+        renderAll();
+        showToast(
+          "Simulated usage-limit stop on " + laneObj.id + ": moved to WAITING ON YOU and compiled fresh resume pack.",
+          "lanepost journal resume-pack " + laneObj.id,
+          true
+        );
+      }
+
+      function logMilestoneStep(laneObj, text) {
+        var clean = String(text || "").trim();
+        if (!clean) return;
+        var sha = randomHex(7);
+        var artPath = "artifacts/" + laneObj.id + "-step-" + (summarizeLane(laneObj).steps.length + 1) + ".log";
+        var hashes = {};
+        hashes[artPath] = randomHex(64);
+        laneObj.events.push({
+          v: 1,
+          ts: isoOffset(0),
+          ev: "step",
+          lane: laneObj.id,
+          what: clean,
+          commit: sha,
+          artifacts: [artPath],
+          artifact_hashes: hashes
+        });
+        laneObj.heartbeatAt = Date.now();
+        if (state.waitSim[laneObj.id]) state.waitSim[laneObj.id].active = false;
+        state.freshEventCount = 1;
+        state.lastMutatedLane = laneObj.id;
+        renderAll();
+        showToast(
+          "Logged step on " + laneObj.id + " (commit " + sha + ") with verified artifact SHA-256.",
+          'lanepost journal step ' + laneObj.id + ' "' + clean.slice(0, 36) + '" --commit ' + sha,
+          false
+        );
+      }
+
+      function markLaneDone(laneObj) {
+        var s = summarizeLane(laneObj);
+        var msg = s.inflight
+          ? 'Completed "' + s.inflight.what + '" and verified all deliverables.'
+          : "All deliverables verified and checks green (" + s.steps.length + " steps).";
+        laneObj.events.push({
+          v: 1,
+          ts: isoOffset(0),
+          ev: "done",
+          lane: laneObj.id,
+          result: msg
+        });
+        laneObj.heartbeatAt = null;
+        if (state.waitSim[laneObj.id]) state.waitSim[laneObj.id].active = false;
+        state.freshEventCount = 1;
+        state.lastMutatedLane = laneObj.id;
+        renderAll();
+        showToast(
+          "Marked " + laneObj.id + " as DONE.",
+          "lanepost journal done " + laneObj.id + " --result-file summary.md",
+          false
+        );
+      }
+
+      function completeWait(laneObj) {
+        var sim = state.waitSim[laneObj.id];
+        if (sim) sim.active = false;
+        logMilestoneStep(laneObj, "Canary smoke check matched CANARY_OK (lanepost wait exited 0)");
+      }
+
+      /* Render functions */
+      function renderSummaryAndBoard() {
+        var summaries = state.lanes.map(function (l) { return { obj: l, s: summarizeLane(l) }; });
+        var counts = { "waiting-owner": 0, "waiting-gate": 0, "running": 0, "done": 0 };
+        summaries.forEach(function (item) {
+          if (counts[item.s.state] != null) counts[item.s.state] += 1;
+        });
+
+        var parts = PRIORITY_GROUPS
+          .filter(function (g) { return counts[g.key] > 0; })
+          .map(function (g) { return counts[g.key] + " " + g.label; });
+        var total = summaries.length;
+        document.getElementById("console-headline").textContent =
+          total + " lane" + (total === 1 ? "" : "s") + ": " + (parts.length ? parts.join(", ") : "none") + ".";
+
+        var pillsHtml = PRIORITY_GROUPS.map(function (g) {
+          return '<span class="stat-pill ' + g.dotClass + '" data-count-group="' + g.key + '">' +
+            '<span class="dot" aria-hidden="true"></span>' +
+            '<span>' + counts[g.key] + ' ' + escapeHtml(g.label) + '</span>' +
+          '</span>';
+        }).join("");
+        document.getElementById("summary-pills").innerHTML = pillsHtml;
+
+        var boardHtml = PRIORITY_GROUPS.map(function (g) {
+          var groupItems = summaries.filter(function (item) { return item.s.state === g.key; });
+          var cardsHtml = "";
+          if (!groupItems.length) {
+            cardsHtml = '<p class="group-empty">No lanes currently ' + escapeHtml(g.label) + '.</p>';
+          } else {
+            cardsHtml = '<div class="lane-list">' + groupItems.map(function (item) {
+              var l = item.obj;
+              var s = item.s;
+              var selected = l.id === state.selectedId;
+              var age = fmtAge(ageSeconds(s.last_ts));
+              var chips = [];
+              if (s.tool) chips.push('<span class="chip">' + escapeHtml(s.tool) + '</span>');
+              chips.push('<span>' + s.steps.length + ' step' + (s.steps.length === 1 ? '' : 's') + '</span>');
+              if (s.epoch > 1) chips.push('<span>epoch ' + s.epoch + '</span>');
+              if (s.state === "running" && l.heartbeatAt) {
+                var hbAge = Math.max(0, Math.floor((Date.now() - l.heartbeatAt) / 1000));
+                chips.push('<span class="chip hb" data-hb-card="' + escapeHtml(l.id) + '">Heartbeat: ' + fmtAge(hbAge) + ' ago</span>');
+              } else if (s.state === "waiting-owner" && isLimitError(s.last_error)) {
+                chips.push('<span class="chip limit">Usage limit stop</span>');
+              }
+
+              return '<button type="button" class="lane-card state-' + escapeHtml(s.state) + (selected ? ' selected' : '') + '" data-lane-id="' + escapeHtml(l.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+                '<div class="lane-top">' +
+                  '<span class="lane-name">' + escapeHtml(l.id) + '</span>' +
+                  '<span class="lane-age" data-age-lane="' + escapeHtml(l.id) + '">' + escapeHtml(age) + ' ago</span>' +
+                '</div>' +
+                '<div class="lane-last">' + escapeHtml(lastLineForBoard(s)) + '</div>' +
+                '<div class="lane-meta">' + chips.join('') + '</div>' +
+              '</button>';
+            }).join('') + '</div>';
+          }
+          return '<div class="lane-group" data-group="' + g.key + '">' +
+            '<h2 class="group-head">' +
+              '<span class="group-title"><span class="group-dot ' + g.dotClass + '" aria-hidden="true"></span>' + escapeHtml(g.title) + '</span>' +
+              '<span class="group-count" data-group-count="' + g.key + '">' + groupItems.length + '</span>' +
+            '</h2>' +
+            cardsHtml +
+          '</div>';
+        }).join("");
+
+        var boardEl = document.getElementById("lane-board");
+        boardEl.innerHTML = boardHtml;
+        boardEl.querySelectorAll(".lane-card").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.selectedId = btn.getAttribute("data-lane-id");
+            state.freshEventCount = 0;
+            renderAll();
+          });
+        });
+      }
+
+      function renderInspector() {
+        var laneObj = getSelectedLane();
+        if (!laneObj) return;
+        var s = summarizeLane(laneObj);
+        var packText = compileResumePack(laneObj, s);
+        var packBytes = utf8Bytes(packText);
+        var mdText = compileMarkdown(s);
+
+        var badgeLabelMap = {
+          "waiting-owner": "Waiting on you",
+          "waiting-gate": "Waiting on a gate",
+          "running": "Running",
+          "done": "Done"
+        };
+
+        /* Inspector Header */
+        document.getElementById("inspector-head").innerHTML =
+          '<div class="insp-title-row">' +
+            '<h2 class="insp-lane-name">' +
+              '<span>' + escapeHtml(s.lane) + '</span>' +
+              '<span class="state-badge ' + escapeHtml(s.state) + '">' + escapeHtml(badgeLabelMap[s.state] || s.state) + '</span>' +
+            '</h2>' +
+            '<span class="lane-age" data-age-insp="' + escapeHtml(s.lane) + '">Updated ' + fmtAge(ageSeconds(s.last_ts)) + ' ago</span>' +
+          '</div>' +
+          '<div class="insp-meta-row">' +
+            '<span>Tool: <code>' + escapeHtml(s.tool || "unknown") + '</code></span>' +
+            '<span>Model: <code>' + escapeHtml(s.model || "unknown") + '</code></span>' +
+            '<span>Node: <code>' + escapeHtml(s.node || "dev-mbp-01") + '</code></span>' +
+            '<span>Epoch: <code>' + s.epoch + '</code></span>' +
+            '<span>Steps: <code>' + s.steps.length + '</code></span>' +
+          '</div>';
+
+        /* Contextual Callout: Running Heartbeat + lanepost wait OR Usage-limit Handoff Banner */
+        var calloutEl = document.getElementById("inspector-callout");
+        if (s.state === "running") {
+          var hbAge = laneObj.heartbeatAt ? Math.max(0, Math.floor((Date.now() - laneObj.heartbeatAt) / 1000)) : 0;
+          var sim = state.waitSim[laneObj.id] || { active: false, remaining: 270, pattern: "DONE_OK", file: "/tmp/" + laneObj.id + ".log" };
+          state.waitSim[laneObj.id] = sim;
+
+          calloutEl.innerHTML =
+            '<div class="live-strip">' +
+              '<div class="hb-row">' +
+                '<span class="hb-status"><span class="hb-dot" aria-hidden="true"></span><span id="live-hb-text">Heartbeat: ' + fmtAge(hbAge) + ' ago - peer still active, do not restart blindly</span></span>' +
+                '<button type="button" class="btn sm emerald" id="btn-pulse-hb">Pulse heartbeat</button>' +
+              '</div>' +
+              '<div class="wait-row">' +
+                '<span class="wait-cmd"><code>lanepost wait --file ' + escapeHtml(sim.file) + " --pattern '" + escapeHtml(sim.pattern) + "'</code></span>" +
+                '<div class="wait-controls">' +
+                  '<span class="wait-timer" id="live-wait-timer">' + (sim.active ? ('Blocking wait: ' + sim.remaining + 's left (no polling)') : 'Wait paused (270s default)') + '</span>' +
+                  '<button type="button" class="btn sm" id="btn-toggle-wait">' + (sim.active ? 'Pause wait' : 'Start wait') + '</button>' +
+                  '<button type="button" class="btn sm primary" id="btn-complete-wait">Match &amp; finish step (exit 0)</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          document.getElementById("btn-pulse-hb").addEventListener("click", function () {
+            laneObj.heartbeatAt = Date.now();
+            updateLiveTickers();
+            showToast("Recorded fresh peer heartbeat for " + laneObj.id + " (epoch " + s.epoch + ").", "lanepost journal heartbeat " + laneObj.id + " --epoch " + s.epoch, false);
+          });
+          document.getElementById("btn-toggle-wait").addEventListener("click", function () {
+            sim.active = !sim.active;
+            if (sim.active && sim.remaining <= 0) sim.remaining = 270;
+            renderInspector();
+          });
+          document.getElementById("btn-complete-wait").addEventListener("click", function () {
+            completeWait(laneObj);
+          });
+        } else if (s.state === "waiting-owner") {
+          var commitsList = s.steps.filter(function (st) { return st.commit; }).map(function (st) { return st.commit; });
+          calloutEl.innerHTML =
+            '<div class="handoff-banner">' +
+              '<p class="handoff-banner-title">Stopped mid-task: ready for cross-IDE handoff</p>' +
+              '<div>' + escapeHtml(s.waiting ? s.waiting.on : "Hand off the compact resume pack to another model or IDE.") + '</div>' +
+              '<div class="handoff-compare">' +
+                '<div class="compare-box good">' +
+                  '<strong>With Lanepost Resume Pack (' + packBytes.toLocaleString() + ' bytes)</strong>' +
+                  'Next model gets ' + s.steps.length + ' verified step' + (s.steps.length === 1 ? '' : 's') + (commitsList.length ? ' (' + escapeHtml(commitsList.join(', ')) + ')' : '') + ', artifact SHA-256 proof, and the exact in-flight action to check first.' +
+                '</div>' +
+                '<div class="compare-box cold">' +
+                  '<strong>Starting cold or pasting raw logs</strong>' +
+                  'Next session lacks verified commit boundaries, risks redoing completed edits, or requires digging through huge transcripts.' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          calloutEl.innerHTML = "";
+        }
+
+        /* Action Controls Panel */
+        var tools = ["Codex", "Cursor", "Gemini", "Claude Code"];
+        var defaultNext = tools.find(function (t) { return t !== s.tool; }) || "Codex";
+        var presets = LANE_PRESETS[laneObj.id] || ["Verified in-flight check and updated tests", "Prepared release notes"];
+
+        var actionsHtml =
+          '<div class="action-row">' +
+            '<div class="handoff-group">' +
+              '<label for="handoff-tool" style="font-size:12.5px;font-weight:600;color:var(--muted);">Next IDE / model:</label>' +
+              '<select id="handoff-tool" class="select-input">' +
+                tools.map(function (t) {
+                  return '<option value="' + escapeHtml(t) + '"' + (t === defaultNext ? ' selected' : '') + '>' + escapeHtml(t) + ' (' + escapeHtml(TOOL_MODELS[t]) + ')</option>';
+                }).join("") +
+              '</select>' +
+              '<button type="button" class="btn primary" id="btn-handoff">Hand off to next IDE</button>' +
+            '</div>' +
+            (s.state === "running"
+              ? '<button type="button" class="btn amber" id="btn-sim-limit">Simulate usage-limit stop</button>'
+              : '') +
+            '<button type="button" class="btn" id="btn-mark-done"' + (s.state === "done" ? ' disabled' : '') + '>Mark lane done</button>' +
+          '</div>' +
+          '<form class="step-form" id="step-log-form">' +
+            '<input type="text" class="text-input" id="step-input" placeholder="Log a finished milestone step (auto-generates commit SHA + artifact hash)..." aria-label="Milestone step description">' +
+            '<button type="submit" class="btn">+ Log milestone step</button>' +
+          '</form>' +
+          '<div class="preset-row">' +
+            '<span>1-click presets:</span>' +
+            presets.map(function (p) {
+              return '<button type="button" class="preset-chip" data-preset="' + escapeHtml(p) + '">+ ' + escapeHtml(p) + '</button>';
+            }).join("") +
+          '</div>';
+
+        var actionsEl = document.getElementById("inspector-actions");
+        actionsEl.innerHTML = actionsHtml;
+
+        document.getElementById("btn-handoff").addEventListener("click", function () {
+          var chosen = document.getElementById("handoff-tool").value;
+          handoffLane(laneObj, chosen);
+        });
+        var simBtn = document.getElementById("btn-sim-limit");
+        if (simBtn) {
+          simBtn.addEventListener("click", function () {
+            simulateLimitStop(laneObj);
+          });
+        }
+        document.getElementById("btn-mark-done").addEventListener("click", function () {
+          markLaneDone(laneObj);
+        });
+        document.getElementById("step-log-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var inp = document.getElementById("step-input");
+          if (inp.value.trim()) {
+            logMilestoneStep(laneObj, inp.value);
+          }
+        });
+        actionsEl.querySelectorAll(".preset-chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            logMilestoneStep(laneObj, chip.getAttribute("data-preset"));
+          });
+        });
+
+        /* Update Tab Badge */
+        document.getElementById("badge-events").textContent = String(laneObj.events.length);
+
+        /* Panel 1: Resume Pack */
+        var stepsHtml = !s.steps.length
+          ? '<div class="part-body" style="color:var(--muted);">(none recorded yet)</div>'
+          : '<ul class="step-rows">' + s.steps.map(function (st, idx) {
+              var artBadges = (st.artifacts || []).map(function (a) {
+                var h = st.artifact_hashes && st.artifact_hashes[a];
+                return '<span class="artifact-ok">SHA-256 OK: ' + escapeHtml(a) + (h ? ' (' + escapeHtml(h.slice(0, 8)) + ')' : '') + '</span>';
+              }).join(" ");
+              return '<li class="step-row">' +
+                '<strong>' + (idx + 1) + '.</strong> ' +
+                '<span>' + escapeHtml(st.what) + '</span>' +
+                (st.commit ? '<span class="sha-pill">commit ' + escapeHtml(st.commit) + '</span>' : '') +
+                artBadges +
+              '</li>';
+            }).join("") + '</ul>';
+
+        var inflightCardHtml =
+          '<div class="part-card' + (s.inflight ? ' inflight-box' : '') + '">' +
+            '<div class="part-label"><span>3. In-Flight Action (check before redoing)</span><span>' + (s.inflight ? 'UNCERTAIN' : 'CLEAR') + '</span></div>' +
+            '<div class="part-body">' +
+              (s.inflight
+                ? '<strong>' + escapeHtml(s.inflight.what) + '</strong> <span style="color:var(--muted);">(' + escapeHtml(s.inflight.ts) + ')</span>'
+                : (s.waiting ? 'Waiting: ' + escapeHtml(s.waiting.on) : (s.result ? 'Done: ' + escapeHtml(s.result.result) : 'Nothing currently in flight.'))) +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("panel-pack-inner").innerHTML =
+          '<div class="panel-toolbar">' +
+            '<span class="cli-pill">$ lanepost journal resume-pack ' + escapeHtml(s.lane) + '</span>' +
+            '<div class="toolbar-right">' +
+              '<span class="byte-badge" id="pack-byte-count">' + packBytes.toLocaleString() + ' bytes</span>' +
+              '<button type="button" class="btn sm primary" id="btn-copy-pack">Copy pack</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pack-parts">' +
+            '<div class="part-card">' +
+              '<div class="part-label"><span>1. Brief (Original Ask)</span><span>epoch ' + s.epoch + '</span></div>' +
+              '<div class="part-body">' + escapeHtml(s.brief) + '</div>' +
+            '</div>' +
+            '<div class="part-card">' +
+              '<div class="part-label"><span>2. Finished Steps + Commits + Artifact SHA-256</span><span>' + s.steps.length + ' verified</span></div>' +
+              stepsHtml +
+            '</div>' +
+            inflightCardHtml +
+          '</div>' +
+          '<pre class="code-out" id="resume-pack-pre">' + escapeHtml(packText) + '</pre>';
+
+        document.getElementById("btn-copy-pack").addEventListener("click", function (ev) {
+          copyText(packText, ev.currentTarget);
+        });
+
+        /* Panel 2: Journal (events.jsonl) */
+        var totalEvs = laneObj.events.length;
+        var freshStart = (state.lastMutatedLane === laneObj.id && state.freshEventCount > 0)
+          ? Math.max(0, totalEvs - state.freshEventCount)
+          : totalEvs;
+        var jsonlRaw = laneObj.events.map(function (e) { return JSON.stringify(e); }).join("\n") + "\n";
+
+        var jsonlRows = laneObj.events.map(function (e, i) {
+          var isFresh = i >= freshStart;
+          var evClass = "ev-" + escapeHtml(e.ev);
+          return '<div class="jsonl-row' + (isFresh ? ' fresh' : '') + '">' +
+            '<span class="jsonl-num">' + String(i + 1).padStart(2, "0") + '</span>' +
+            '<span class="jsonl-line"><span class="ev-tag ' + evClass + '">' + escapeHtml(e.ev) + '</span>' + escapeHtml(JSON.stringify(e)) + '</span>' +
+          '</div>';
+        }).join("");
+
+        document.getElementById("panel-journal-inner").innerHTML =
+          '<div class="panel-toolbar">' +
+            '<span class="cli-pill">~/.cache/lanepost/journal/' + escapeHtml(s.lane) + '.jsonl</span>' +
+            '<div class="toolbar-right">' +
+              '<span class="byte-badge">' + totalEvs + ' line' + (totalEvs === 1 ? '' : 's') + ' (' + utf8Bytes(jsonlRaw).toLocaleString() + ' B)</span>' +
+              '<button type="button" class="btn sm" id="btn-copy-jsonl">Copy JSONL</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="jsonl-list">' + jsonlRows + '</div>';
+
+        document.getElementById("btn-copy-jsonl").addEventListener("click", function (ev) {
+          copyText(jsonlRaw, ev.currentTarget);
+        });
+
+        /* Panel 3: Markdown (--md) */
+        document.getElementById("panel-md-inner").innerHTML =
+          '<div class="panel-toolbar">' +
+            '<span class="cli-pill">$ lanepost journal resume-pack ' + escapeHtml(s.lane) + ' --md</span>' +
+            '<div class="toolbar-right">' +
+              '<div class="seg-toggle" role="group" aria-label="Markdown display mode">' +
+                '<button type="button" id="md-mode-rendered" class="' + (state.mdView === 'rendered' ? 'active' : '') + '">Rendered</button>' +
+                '<button type="button" id="md-mode-raw" class="' + (state.mdView === 'raw' ? 'active' : '') + '">Raw --md</button>' +
+              '</div>' +
+              '<button type="button" class="btn sm" id="btn-copy-md">Copy Markdown</button>' +
+            '</div>' +
+          '</div>' +
+          (state.mdView === "rendered"
+            ? '<div class="md-rendered">' + renderMarkdownHtml(s) + '</div>'
+            : '<pre class="code-out">' + escapeHtml(mdText) + '</pre>');
+
+        document.getElementById("md-mode-rendered").addEventListener("click", function () {
+          state.mdView = "rendered";
+          renderInspector();
+        });
+        document.getElementById("md-mode-raw").addEventListener("click", function () {
+          state.mdView = "raw";
+          renderInspector();
+        });
+        document.getElementById("btn-copy-md").addEventListener("click", function (ev) {
+          copyText(mdText, ev.currentTarget);
+        });
+      }
+
+      function renderAll() {
+        renderSummaryAndBoard();
+        renderInspector();
+      }
+
+      /* Live 1-second ticker for heartbeats, relative ages, and lanepost wait countdown */
+      function updateLiveTickers() {
+        for (var i = 0; i < state.lanes.length; i++) {
+          var l = state.lanes[i];
+          var s = summarizeLane(l);
+          var ageTxt = fmtAge(ageSeconds(s.last_ts)) + " ago";
+          var cardAge = document.querySelector('[data-age-lane="' + l.id + '"]');
+          if (cardAge) cardAge.textContent = ageTxt;
+
+          if (l.id === state.selectedId) {
+            var inspAge = document.querySelector('[data-age-insp="' + l.id + '"]');
+            if (inspAge) inspAge.textContent = "Updated " + ageTxt;
+          }
+
+          if (s.state === "running" && l.heartbeatAt) {
+            var hbSec = Math.max(0, Math.floor((Date.now() - l.heartbeatAt) / 1000));
+            /* Keep demo peer heartbeat realistically alive by auto-pulsing every 18s */
+            if (hbSec >= 18) {
+              l.heartbeatAt = Date.now();
+              hbSec = 0;
+            }
+            var cardHb = document.querySelector('[data-hb-card="' + l.id + '"]');
+            if (cardHb) cardHb.textContent = "Heartbeat: " + fmtAge(hbSec) + " ago";
+            if (l.id === state.selectedId) {
+              var liveHb = document.getElementById("live-hb-text");
+              if (liveHb) liveHb.textContent = "Heartbeat: " + fmtAge(hbSec) + " ago - peer still active, do not restart blindly";
+            }
+          }
+
+          var sim = state.waitSim[l.id];
+          if (sim && sim.active && s.state === "running") {
+            sim.remaining = Math.max(0, sim.remaining - 1);
+            if (l.id === state.selectedId) {
+              var waitEl = document.getElementById("live-wait-timer");
+              if (waitEl) {
+                waitEl.textContent = sim.remaining > 0
+                  ? ("Blocking wait: " + sim.remaining + "s left (no polling)")
+                  : "Timed out (exit 75) - safe to check log";
+              }
+            }
+          }
+        }
+      }
+
+      /* Accessible Tab Switching (selection follows focus + arrow keys) */
+      function setupTabs() {
+        var tablist = document.getElementById("inspector-tabs");
+        var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+        var panelMap = {
+          "tab-pack": "panel-pack",
+          "tab-journal": "panel-journal",
+          "tab-md": "panel-md"
+        };
+
+        function selectTab(targetTab, focusIt) {
+          tabs.forEach(function (t) {
+            var active = t === targetTab;
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.setAttribute("tabindex", active ? "0" : "-1");
+            var panel = document.getElementById(panelMap[t.id]);
+            if (panel) {
+              panel.hidden = !active;
+              if (active) panel.setAttribute("tabindex", "0");
+              else panel.removeAttribute("tabindex");
+            }
+          });
+          if (focusIt) targetTab.focus();
+          if (targetTab.scrollIntoView) {
+            targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        }
+
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener("click", function () {
+            selectTab(tab, false);
+          });
+          tab.addEventListener("keydown", function (ev) {
+            var nextIdx = null;
+            if (ev.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (ev.key === "Home") nextIdx = 0;
+            else if (ev.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx !== null) {
+              ev.preventDefault();
+              selectTab(tabs[nextIdx], true);
+            }
+          });
+        });
+      }
+
+      /* Two-state color-scheme toggle following modern-web-guidance dark-mode-toggle */
+      function setupThemeToggle() {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        var btn = document.getElementById("btn-theme");
+
+        function systemScheme() {
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        function renderedScheme() {
+          if (meta.content === "dark" || meta.content === "light") return meta.content;
+          return systemScheme();
+        }
+
+        btn.addEventListener("click", function () {
+          var target = renderedScheme() === "dark" ? "light" : "dark";
+          var sys = systemScheme();
+          if (target === sys) {
+            meta.content = "light dark";
+            try { localStorage.removeItem("lanepost-demo-color-scheme"); } catch (e) {}
+          } else {
+            meta.content = target;
+            try { localStorage.setItem("lanepost-demo-color-scheme", target); } catch (e) {}
+          }
+        });
+
+        window.addEventListener("storage", function (ev) {
+          if (ev.key === "lanepost-demo-color-scheme") {
+            meta.content = (ev.newValue === "light" || ev.newValue === "dark") ? ev.newValue : "light dark";
+          }
+        });
+      }
+
+      /* New lane modal + Reset sandbox */
+      function setupTopActions() {
+        var dialog = document.getElementById("new-lane-dialog");
+        var form = document.getElementById("new-lane-form");
+
+        document.getElementById("btn-new-lane").addEventListener("click", function () {
+          form.reset();
+          if (typeof dialog.showModal === "function") dialog.showModal();
+          else dialog.setAttribute("open", "");
+        });
+
+        document.getElementById("nl-cancel").addEventListener("click", function () {
+          if (typeof dialog.close === "function") dialog.close();
+          else dialog.removeAttribute("open");
+        });
+
+        dialog.addEventListener("click", function (ev) {
+          if (ev.target === dialog && typeof dialog.close === "function") dialog.close();
+        });
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var rawName = document.getElementById("nl-name").value.trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+          if (!rawName) return;
+          var tool = document.getElementById("nl-tool").value;
+          var brief = document.getElementById("nl-brief").value.trim();
+          var inflight = document.getElementById("nl-inflight").value.trim();
+
+          var uniqueName = rawName;
+          var suffix = 2;
+          while (state.lanes.some(function (l) { return l.id === uniqueName; })) {
+            uniqueName = rawName + "-" + suffix++;
+          }
+
+          var ts = isoOffset(0);
+          var evs = [
+            {
+              v: 1,
+              ts: ts,
+              ev: "start",
+              lane: uniqueName,
+              node: "dev-mbp-01",
+              tool: tool,
+              model: TOOL_MODELS[tool] || "gpt-5.4",
+              tree: "~/repos/" + uniqueName,
+              brief: brief
+            }
+          ];
+          if (inflight) {
+            evs.push({
+              v: 1,
+              ts: ts,
+              ev: "step",
+              lane: uniqueName,
+              status: "begin",
+              what: inflight
+            });
+          }
+
+          state.lanes.unshift({
+            id: uniqueName,
+            heartbeatAt: Date.now(),
+            events: evs
+          });
+          state.selectedId = uniqueName;
+          state.freshEventCount = evs.length;
+          state.lastMutatedLane = uniqueName;
+          if (typeof dialog.close === "function") dialog.close();
+          else dialog.removeAttribute("open");
+          renderAll();
+          showToast(
+            "Started new lane " + uniqueName + " in " + tool + ".",
+            "lanepost journal start " + uniqueName + " --brief-file brief.md",
+            false
+          );
+        });
+
+        document.getElementById("btn-reset").addEventListener("click", function () {
+          state.lanes = buildInitialLanes();
+          state.selectedId = "billing-retry-fix";
+          state.freshEventCount = 0;
+          state.lastMutatedLane = null;
+          state.waitSim = {
+            "api-release": { active: true, remaining: 266, pattern: "CANARY_OK", file: "/tmp/staging-canary.log" }
+          };
+          renderAll();
+          showToast("Sandbox reset to the 4 starter lanes.", "lanepost console --html demo.html", false);
+        });
+      }
+
+      /* Bootstrap */
+      state.lanes = buildInitialLanes();
+      setupTabs();
+      setupThemeToggle();
+      setupTopActions();
+      renderAll();
+      setInterval(updateLiveTickers, 1000);
+    })();
+  </script>
+</body>
+</html>

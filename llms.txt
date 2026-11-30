@@ -1,0 +1,27 @@
+# Lanepost
+
+> Python CLI (standard library only at runtime) for durable coding-agent step journals, compact cross-IDE resume packs, lane status consoles, blocking wait checks, and content-addressed local command fact caching.
+
+## Quickstart & Commands
+
+- [Project Homepage & Overview](https://lanepost.krishnac7.com/): Problem statement, resume-pack comparison, CLI overview, and limits.
+- [Interactive Console & Handoff Demo](https://lanepost.krishnac7.com/demo/): Try the live browser lane console, inspect resume packs, and test handoff workflows without installing.
+- [Full Single-File LLM Reference](https://lanepost.krishnac7.com/llms-full.txt): Complete CLI commands, exit codes, `.lanepost.json` schema, and limits.
+- [README](https://raw.githubusercontent.com/krishnac7/lanepost/main/README.md): Installation, quickstart, empirical measurements, comparisons, and limits.
+- [Example Config](https://raw.githubusercontent.com/krishnac7/lanepost/main/lanepost.example.json): Full `.lanepost.json` configuration keys.
+
+## Agent Integration
+
+- [Agent Skill (SKILL.md)](https://raw.githubusercontent.com/krishnac7/lanepost/main/skills/lanepost/SKILL.md): Standard Agent Skills file (`npx skills add krishnac7/lanepost`).
+- [AGENTS.md Snippet](https://raw.githubusercontent.com/krishnac7/lanepost/main/skills/lanepost/AGENTS_SNIPPET.md): Drop-in instructions for coding-agent briefs.
+
+## Exit Codes
+
+- `lanepost wait`: `0` pattern/process matched, `1` failure/error, `75` timed out (270s default).
+- `lanepost journal` / `lanepost fact put`: `3` when input matches heuristic secret patterns (nothing written).
+- CLI usage errors: `2`.
+
+## Security & Limits
+
+- [Security Policy](https://raw.githubusercontent.com/krishnac7/lanepost/main/SECURITY.md): Local `~/.cache/lanepost` storage, heuristic secret refusal, `fcntl`/`msvcrt` file locking, dry-run-by-default `commit`, and no telemetry.
+- Platform & formats: Python 3.9+ (`python3 -m pip install "git+https://github.com/krishnac7/lanepost.git@v0.1.0"`). Supports `journal import --format auto|claude-code|codex|gemini`, `journal fail --error|--why`, `resume-pack` compression stats & artifact SHA-256 verification, `--version`, stdin `-` for `--brief-file`/`--result-file`, and `lanepost setup --ide`.
